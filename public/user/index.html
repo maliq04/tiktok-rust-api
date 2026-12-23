@@ -1,0 +1,707 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard — TikTok Downloader API</title>
+  <script>
+    (function () {
+      try { if (!sessionStorage.getItem("token")) window.location.replace("/login.html"); } catch (e) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="/css/dashboard.css">
+</head>
+<body>
+  <a href="#main-content" class="skip-link">Lewati ke konten utama</a>
+
+  <!-- Mobile topbar -->
+  <header class="mobile-topbar">
+    <a href="/user/index.html" class="brand">
+      <span class="brand-mark" aria-hidden="true">TD</span>
+      <span>TikTok Downloader</span>
+    </a>
+    <button type="button" id="menuToggle" class="menu-toggle" aria-expanded="false" aria-controls="sidebarNav">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <line x1="3" y1="6" x2="21" y2="6"></line>
+        <line x1="3" y1="12" x2="21" y2="12"></line>
+        <line x1="3" y1="18" x2="21" y2="18"></line>
+      </svg>
+      <span>Menu</span>
+    </button>
+  </header>
+
+  <div class="dash-shell">
+    <!-- Sidebar -->
+    <aside id="sidebarNav" class="sidebar" aria-label="Navigasi dashboard">
+      <div>
+        <div class="sidebar-brand">
+          <a href="/user/index.html" class="brand">
+            <span class="brand-mark" aria-hidden="true">TD</span>
+            <span>TikTok Downloader</span>
+          </a>
+        </div>
+
+        <nav aria-label="Menu dashboard user">
+          <p class="sidebar-group-label">Menu Utama</p>
+          <ul class="nav-list">
+            <li>
+              <button type="button" class="nav-item-btn" data-section="overview" aria-current="page">
+                <span class="nav-item-left">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+                  Overview
+                </span>
+              </button>
+            </li>
+            <li>
+              <button type="button" class="nav-item-btn" data-section="api-keys">
+                <span class="nav-item-left">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg>
+                  API Keys
+                </span>
+              </button>
+            </li>
+            <li>
+              <button type="button" class="nav-item-btn" data-section="history">
+                <span class="nav-item-left">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="12 8 12 12 14 14"/><path d="M3.05 11a9 9 0 1 1 .5 4m-.5 5v-5h5"/></svg>
+                  Request History
+                </span>
+              </button>
+            </li>
+            <li>
+              <button type="button" class="nav-item-btn" data-section="docs">
+                <span class="nav-item-left">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+                  API Documentation
+                </span>
+              </button>
+            </li>
+            <li>
+              <button type="button" class="nav-item-btn" data-section="playground">
+                <span class="nav-item-left">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+                  API Playground
+                </span>
+              </button>
+            </li>
+            <li>
+              <button type="button" class="nav-item-btn" data-section="profile">
+                <span class="nav-item-left">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                  My Profile
+                </span>
+              </button>
+            </li>
+            <li>
+              <button type="button" class="nav-item-btn" data-section="security">
+                <span class="nav-item-left">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                  Security
+                </span>
+              </button>
+            </li>
+            <li>
+              <button type="button" class="nav-item-btn" data-section="support">
+                <span class="nav-item-left">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                  Help &amp; Support
+                </span>
+              </button>
+            </li>
+          </ul>
+        </nav>
+      </div>
+
+      <div class="sidebar-footer">
+        <div class="sidebar-user">
+          <p id="sidebarUsername" class="sidebar-user-name">Memuat akun...</p>
+          <p id="sidebarEmail" class="sidebar-user-email">-</p>
+        </div>
+        <button type="button" id="logoutBtn" class="btn-logout">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/>
+          </svg>
+          <span>Logout</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main content -->
+    <main id="main-content" class="main-content" tabindex="-1">
+      <div class="content-wrap">
+
+        <!-- Page header -->
+        <div class="page-header">
+          <div>
+            <p id="viewKicker" class="page-kicker">Dashboard User</p>
+            <h1 id="viewTitle" class="page-title">Overview</h1>
+            <p id="viewSubtitle" class="page-subtitle">Ringkasan akun, metrik penggunaan API, dan status server saat ini.</p>
+          </div>
+          <div id="headerActions" class="header-actions">
+            <button type="button" id="refreshOverviewBtn" class="btn btn-secondary">Muat Ulang Data</button>
+          </div>
+        </div>
+
+        <!-- Global status banner -->
+        <div id="globalStatus" class="status-banner" role="status" aria-live="polite" hidden>
+          <span id="globalStatusText"></span>
+        </div>
+
+        <!-- ===================== OVERVIEW ===================== -->
+        <section id="view-overview" aria-label="Overview">
+          <div class="metrics-grid">
+            <article class="metric-card metric-card--primary">
+              <p class="metric-label">Total Requests</p>
+              <p id="metricTotal" class="metric-value">0</p>
+              <p id="metricTotalNote" class="metric-note">Menunggu data</p>
+            </article>
+            <article class="metric-card">
+              <p class="metric-label">Successful Requests</p>
+              <p id="metricSuccess" class="metric-value">0</p>
+              <p id="metricSuccessNote" class="metric-note">Menunggu data</p>
+            </article>
+            <article class="metric-card">
+              <p class="metric-label">Failed Requests</p>
+              <p id="metricFailed" class="metric-value">0</p>
+              <p id="metricFailedNote" class="metric-note">Menunggu data</p>
+            </article>
+            <article class="metric-card">
+              <p class="metric-label">Active API Keys</p>
+              <p id="metricKeys" class="metric-value">0</p>
+              <p id="metricKeysNote" class="metric-note">Kunci API aktif</p>
+            </article>
+          </div>
+
+          <div class="overview-grid" style="margin-top:16px">
+            <article class="panel-card" aria-labelledby="chartHeading">
+              <div class="panel-card-header">
+                <div>
+                  <h2 id="chartHeading" class="panel-card-title">Penggunaan API (7 hari terakhir)</h2>
+                  <p class="panel-card-meta">Jumlah request harian</p>
+                </div>
+              </div>
+              <div id="chartArea" class="chart-area" aria-label="Grafik penggunaan API"></div>
+            </article>
+
+            <article class="panel-card" aria-labelledby="serverStatusHeading">
+              <div class="panel-card-header">
+                <div>
+                  <h2 id="serverStatusHeading" class="panel-card-title">Status Server</h2>
+                  <p class="panel-card-meta">Pemeriksaan langsung /api/health</p>
+                </div>
+                <button type="button" id="refreshHealthBtn" class="btn btn-secondary">Cek Status</button>
+              </div>
+              <ul class="status-list">
+                <li class="status-row">
+                  <span class="status-row-key">Layanan API</span>
+                  <span class="status-row-val">
+                    <span id="serverMark" class="status-mark" data-online="false" aria-hidden="true"></span>
+                    <span id="serverStatusText">Memeriksa...</span>
+                  </span>
+                </li>
+                <li class="status-row">
+                  <span class="status-row-key">Versi</span>
+                  <span id="serverVersion" class="status-row-val">-</span>
+                </li>
+                <li class="status-row">
+                  <span class="status-row-key">Latensi</span>
+                  <span id="serverLatency" class="status-row-val">-</span>
+                </li>
+                <li class="status-row">
+                  <span class="status-row-key">Terakhir dicek</span>
+                  <span id="serverCheckedAt" class="status-row-val">-</span>
+                </li>
+              </ul>
+            </article>
+          </div>
+
+          <article class="panel-card" style="margin-top:16px" aria-labelledby="activityHeading">
+            <div class="panel-card-header">
+              <div>
+                <h2 id="activityHeading" class="panel-card-title">Aktivitas Terbaru</h2>
+                <p class="panel-card-meta">5 request terakhir akun Anda</p>
+              </div>
+            </div>
+            <div id="activityEmpty" class="empty-box">
+              <p class="empty-box-title">Belum ada aktivitas API</p>
+              <p class="empty-box-desc">Setiap request menggunakan API Key Anda akan muncul di sini.</p>
+            </div>
+            <div id="activityTableWrap" class="table-wrap" hidden>
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th scope="col">Waktu</th>
+                    <th scope="col">Endpoint</th>
+                    <th scope="col">Status</th>
+                    <th scope="col">Durasi</th>
+                    <th scope="col">Ringkasan</th>
+                  </tr>
+                </thead>
+                <tbody id="activityTableBody"></tbody>
+              </table>
+            </div>
+          </article>
+        </section>
+
+        <!-- ===================== API KEYS ===================== -->
+        <section id="view-api-keys" aria-label="API Keys" hidden>
+          <div class="panel-card">
+            <div class="panel-card-header">
+              <div>
+                <h2 class="panel-card-title">Generate API Key Baru</h2>
+                <p class="panel-card-meta">Key penuh hanya ditampilkan sekali saat dibuat. Simpan segera.</p>
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-field" style="flex:1">
+                <label for="apiKeyLabel" class="form-label">Label API Key</label>
+                <input type="text" id="apiKeyLabel" class="form-input" placeholder="Contoh: Aplikasi Web Saya" maxlength="100">
+              </div>
+              <button type="button" id="generateKeyBtn" class="btn btn-primary" style="align-self:flex-end">Generate Key</button>
+            </div>
+            <div id="newKeyBanner" class="new-key-banner" hidden>
+              <p class="new-key-title">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+                API Key Baru Berhasil Dibuat
+              </p>
+              <p class="new-key-warning">Salin key ini sekarang. Tidak akan ditampilkan lagi setelah halaman ditutup.</p>
+              <div class="key-display-row">
+                <code id="newKeyValue" class="key-code"></code>
+                <button type="button" id="copyKeyBtn" class="btn btn-secondary">Salin</button>
+              </div>
+            </div>
+          </div>
+
+          <article class="panel-card" style="margin-top:16px" aria-labelledby="keyListHeading">
+            <div class="panel-card-header">
+              <div>
+                <h2 id="keyListHeading" class="panel-card-title">API Keys Anda</h2>
+                <p class="panel-card-meta">Maks. 10 key per akun</p>
+              </div>
+              <button type="button" id="refreshKeysBtn" class="btn btn-secondary">Muat Ulang</button>
+            </div>
+            <div id="keysLoading" class="empty-box">
+              <p class="empty-box-title">Memuat API Keys...</p>
+            </div>
+            <div id="keysEmpty" class="empty-box" hidden>
+              <p class="empty-box-title">Belum ada API Key</p>
+              <p class="empty-box-desc">Generate key pertama Anda menggunakan form di atas.</p>
+            </div>
+            <div id="keysTableWrap" class="table-wrap" hidden>
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th scope="col">Label</th>
+                    <th scope="col">Key Prefix</th>
+                    <th scope="col">Status</th>
+                    <th scope="col">Dibuat</th>
+                    <th scope="col">Terakhir Dipakai</th>
+                    <th scope="col">Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="keysTableBody"></tbody>
+              </table>
+            </div>
+          </article>
+        </section>
+
+        <!-- ===================== REQUEST HISTORY ===================== -->
+        <section id="view-history" aria-label="Request History" hidden>
+          <article class="panel-card">
+            <div class="panel-card-header">
+              <div>
+                <h2 class="panel-card-title">Riwayat Request API</h2>
+                <p class="panel-card-meta">Semua request yang menggunakan API Key Anda</p>
+              </div>
+              <button type="button" id="refreshHistoryBtn" class="btn btn-secondary">Muat Ulang</button>
+            </div>
+            <div id="historyLoading" class="empty-box">
+              <p class="empty-box-title">Memuat riwayat...</p>
+            </div>
+            <div id="historyEmpty" class="empty-box" hidden>
+              <p class="empty-box-title">Belum ada riwayat request</p>
+              <p class="empty-box-desc">Request menggunakan API Key Anda akan tercatat di sini.</p>
+            </div>
+            <div id="historyTableWrap" class="table-wrap" hidden>
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th scope="col">Waktu</th>
+                    <th scope="col">Endpoint</th>
+                    <th scope="col">Status HTTP</th>
+                    <th scope="col">Durasi</th>
+                    <th scope="col">Ringkasan</th>
+                  </tr>
+                </thead>
+                <tbody id="historyTableBody"></tbody>
+              </table>
+            </div>
+            <div id="historyPagination" class="pagination" hidden></div>
+          </article>
+        </section>
+
+        <!-- ===================== API DOCUMENTATION ===================== -->
+        <section id="view-docs" aria-label="API Documentation" hidden>
+          <article class="panel-card">
+            <div class="panel-card-header">
+              <div>
+                <h2 class="panel-card-title">Base URL &amp; Autentikasi</h2>
+              </div>
+            </div>
+            <ul class="status-list">
+              <li class="status-row"><span class="status-row-key">Base URL</span><span class="status-row-val"><code>http://localhost:3000</code></span></li>
+              <li class="status-row"><span class="status-row-key">Autentikasi</span><span class="status-row-val"><code>X-API-Key: &lt;your_key&gt;</code></span></li>
+              <li class="status-row"><span class="status-row-key">Format</span><span class="status-row-val"><code>application/json</code></span></li>
+            </ul>
+          </article>
+
+          <div class="docs-grid" style="margin-top:16px">
+            <!-- Endpoints -->
+            <article class="panel-card">
+              <div class="panel-card-header">
+                <div><h2 class="panel-card-title">Endpoints</h2></div>
+              </div>
+              <div class="endpoint-list">
+                <div class="endpoint-item">
+                  <span class="http-badge http-get">GET</span>
+                  <code>/api/health</code>
+                  <span class="endpoint-desc">Cek status server</span>
+                </div>
+                <div class="endpoint-item">
+                  <span class="http-badge http-get">GET</span>
+                  <code>/api/download?url=&lt;tiktok_url&gt;</code>
+                  <span class="endpoint-desc">Download video TikTok (stream MP4)</span>
+                </div>
+                <div class="endpoint-item">
+                  <span class="http-badge http-post">POST</span>
+                  <code>/api/auth/register</code>
+                  <span class="endpoint-desc">Registrasi akun baru</span>
+                </div>
+                <div class="endpoint-item">
+                  <span class="http-badge http-post">POST</span>
+                  <code>/api/auth/login</code>
+                  <span class="endpoint-desc">Login dan dapatkan JWT token</span>
+                </div>
+              </div>
+            </article>
+
+            <!-- Parameters -->
+            <article class="panel-card">
+              <div class="panel-card-header">
+                <div><h2 class="panel-card-title">Parameter Download</h2></div>
+              </div>
+              <div class="endpoint-list">
+                <div class="param-row">
+                  <div class="param-name"><code>url</code> <span class="param-required">required</span></div>
+                  <div class="param-desc">URL video TikTok yang valid. Contoh: <code>https://www.tiktok.com/@user/video/123</code></div>
+                </div>
+              </div>
+            </article>
+          </div>
+
+          <!-- Response Examples -->
+          <article class="panel-card" style="margin-top:16px">
+            <div class="panel-card-header">
+              <div><h2 class="panel-card-title">Contoh Response</h2></div>
+            </div>
+            <div class="code-tabs">
+              <div class="code-tab-header">
+                <button type="button" class="code-tab-btn active" data-tab="health">Health Check</button>
+                <button type="button" class="code-tab-btn" data-tab="login">Login</button>
+                <button type="button" class="code-tab-btn" data-tab="error">Error</button>
+              </div>
+              <pre id="codeTab-health" class="code-block"><code>{
+  "success": true,
+  "message": "TikTok Downloader API is running",
+  "version": "0.1.0"
+}</code></pre>
+              <pre id="codeTab-login" class="code-block" hidden><code>{
+  "success": true,
+  "message": "Login berhasil.",
+  "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+}</code></pre>
+              <pre id="codeTab-error" class="code-block" hidden><code>{
+  "success": false,
+  "message": "Email atau password salah."
+}</code></pre>
+            </div>
+          </article>
+
+          <!-- Code examples -->
+          <article class="panel-card" style="margin-top:16px">
+            <div class="panel-card-header">
+              <div><h2 class="panel-card-title">Contoh Implementasi</h2></div>
+            </div>
+            <div class="code-tabs">
+              <div class="code-tab-header">
+                <button type="button" class="code-tab-btn active" data-tab="js">JavaScript</button>
+                <button type="button" class="code-tab-btn" data-tab="py">Python</button>
+                <button type="button" class="code-tab-btn" data-tab="php">PHP</button>
+              </div>
+              <pre id="codeTab-js" class="code-block"><code>// Download TikTok video dengan Fetch API
+const url = "https://www.tiktok.com/@user/video/123456789";
+const response = await fetch(
+  `/api/download?url=${encodeURIComponent(url)}`
+);
+
+if (response.ok) {
+  const blob = await response.blob();
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(blob);
+  link.download = "video.mp4";
+  link.click();
+}</code></pre>
+              <pre id="codeTab-py" class="code-block" hidden><code>import requests
+
+url = "https://www.tiktok.com/@user/video/123456789"
+response = requests.get(
+    "http://localhost:3000/api/download",
+    params={"url": url},
+    stream=True
+)
+
+if response.status_code == 200:
+    with open("video.mp4", "wb") as f:
+        for chunk in response.iter_content(chunk_size=8192):
+            f.write(chunk)
+    print("Video berhasil diunduh")</code></pre>
+              <pre id="codeTab-php" class="code-block" hidden><code>&lt;?php
+$tiktok_url = "https://www.tiktok.com/@user/video/123456789";
+$api_url = "http://localhost:3000/api/download?url=" . urlencode($tiktok_url);
+
+$ch = curl_init($api_url);
+curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+$video = curl_exec($ch);
+$http_code = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+curl_close($ch);
+
+if ($http_code === 200) {
+    header("Content-Type: video/mp4");
+    header("Content-Disposition: attachment; filename=video.mp4");
+    echo $video;
+}
+?&gt;</code></pre>
+            </div>
+          </article>
+        </section>
+
+        <!-- ===================== API PLAYGROUND ===================== -->
+        <section id="view-playground" aria-label="API Playground" hidden>
+          <article class="panel-card">
+            <div class="panel-card-header">
+              <div>
+                <h2 class="panel-card-title">Coba Endpoint Download</h2>
+                <p class="panel-card-meta">Masukkan URL TikTok dan lihat respons langsung dari server.</p>
+              </div>
+            </div>
+            <div class="playground-form">
+              <div class="form-row" style="align-items:flex-end;gap:8px">
+                <div class="form-field" style="flex:1">
+                  <label for="pgMethod" class="form-label">Method</label>
+                  <select id="pgMethod" class="form-input form-select">
+                    <option value="GET">GET</option>
+                  </select>
+                </div>
+                <div class="form-field" style="flex:4">
+                  <label for="pgEndpoint" class="form-label">Endpoint</label>
+                  <select id="pgEndpoint" class="form-input form-select">
+                    <option value="/api/health">GET /api/health — Server health check</option>
+                    <option value="/api/download">GET /api/download — Download video</option>
+                  </select>
+                </div>
+              </div>
+              <div class="form-field" id="pgUrlFieldWrap">
+                <label for="pgTiktokUrl" class="form-label">URL TikTok</label>
+                <input type="url" id="pgTiktokUrl" class="form-input" placeholder="https://www.tiktok.com/@user/video/...">
+              </div>
+              <div class="form-row" style="gap:8px;margin-top:4px">
+                <button type="button" id="pgSendBtn" class="btn btn-primary">Kirim Request</button>
+                <button type="button" id="pgClearBtn" class="btn btn-secondary">Bersihkan</button>
+              </div>
+            </div>
+          </article>
+
+          <article class="panel-card" style="margin-top:16px" aria-labelledby="pgResponseHeading">
+            <div class="panel-card-header">
+              <div>
+                <h2 id="pgResponseHeading" class="panel-card-title">Respons</h2>
+                <p id="pgResponseMeta" class="panel-card-meta">Belum ada request.</p>
+              </div>
+              <span id="pgStatusBadge" class="http-badge" hidden></span>
+            </div>
+            <pre id="pgResponseBody" class="code-block" style="margin:0">Tekan "Kirim Request" untuk melihat respons.</pre>
+          </article>
+        </section>
+
+        <!-- ===================== MY PROFILE ===================== -->
+        <section id="view-profile" aria-label="My Profile" hidden>
+          <div class="profile-grid">
+            <article class="panel-card">
+              <div class="panel-card-header">
+                <div>
+                  <h2 class="panel-card-title">Informasi Akun</h2>
+                  <p class="panel-card-meta">Data akun Anda saat ini</p>
+                </div>
+              </div>
+              <ul class="status-list">
+                <li class="status-row"><span class="status-row-key">Username</span><span id="profileUsername" class="status-row-val">-</span></li>
+                <li class="status-row"><span class="status-row-key">Email</span><span id="profileEmail" class="status-row-val">-</span></li>
+                <li class="status-row"><span class="status-row-key">Role</span><span id="profileRole" class="status-row-val">-</span></li>
+                <li class="status-row"><span class="status-row-key">ID Akun</span><span id="profileId" class="status-row-val">-</span></li>
+              </ul>
+            </article>
+
+            <article class="panel-card">
+              <div class="panel-card-header">
+                <div>
+                  <h2 class="panel-card-title">Ubah Username</h2>
+                  <p class="panel-card-meta">3-50 karakter</p>
+                </div>
+              </div>
+              <div class="form-stack">
+                <div class="form-field">
+                  <label for="newUsernameInput" class="form-label">Username Baru</label>
+                  <input type="text" id="newUsernameInput" class="form-input" minlength="3" maxlength="50" placeholder="Masukkan username baru">
+                </div>
+                <div id="usernameStatus" class="form-status" hidden></div>
+                <button type="button" id="saveUsernameBtn" class="btn btn-primary">Simpan Username</button>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <!-- ===================== SECURITY ===================== -->
+        <section id="view-security" aria-label="Security" hidden>
+          <div class="profile-grid">
+            <article class="panel-card">
+              <div class="panel-card-header">
+                <div>
+                  <h2 class="panel-card-title">Keamanan Akun</h2>
+                  <p class="panel-card-meta">Status keamanan sesi aktif</p>
+                </div>
+              </div>
+              <ul class="status-list">
+                <li class="status-row">
+                  <span class="status-row-key">Status Sesi</span>
+                  <span class="status-row-val">
+                    <span class="status-mark" data-online="true" aria-hidden="true"></span>
+                    Aktif
+                  </span>
+                </li>
+                <li class="status-row">
+                  <span class="status-row-key">Hash Password</span>
+                  <span class="status-row-val">Argon2 (aman)</span>
+                </li>
+                <li class="status-row">
+                  <span class="status-row-key">Token Auth</span>
+                  <span class="status-row-val">JWT HS256 · 24 jam</span>
+                </li>
+                <li class="status-row">
+                  <span class="status-row-key">Verifikasi Email</span>
+                  <span class="status-row-val">
+                    <span class="status-mark" data-online="true" aria-hidden="true"></span>
+                    Terverifikasi
+                  </span>
+                </li>
+              </ul>
+            </article>
+
+            <article class="panel-card">
+              <div class="panel-card-header">
+                <div>
+                  <h2 class="panel-card-title">Ganti Password</h2>
+                  <p class="panel-card-meta">Minimal 8 karakter</p>
+                </div>
+              </div>
+              <div class="form-stack">
+                <div class="form-field">
+                  <label for="currentPassword" class="form-label">Password Saat Ini</label>
+                  <input type="password" id="currentPassword" class="form-input" placeholder="••••••••">
+                </div>
+                <div class="form-field">
+                  <label for="newPassword" class="form-label">Password Baru</label>
+                  <input type="password" id="newPassword" class="form-input" placeholder="••••••••">
+                </div>
+                <div class="form-field">
+                  <label for="confirmPassword" class="form-label">Konfirmasi Password Baru</label>
+                  <input type="password" id="confirmPassword" class="form-input" placeholder="••••••••">
+                </div>
+                <div id="passwordStatus" class="form-status" hidden></div>
+                <button type="button" id="changePasswordBtn" class="btn btn-primary">Ganti Password</button>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <!-- ===================== HELP & SUPPORT ===================== -->
+        <section id="view-support" aria-label="Help & Support" hidden>
+          <div class="docs-grid">
+            <article class="panel-card">
+              <div class="panel-card-header">
+                <div><h2 class="panel-card-title">FAQ</h2></div>
+              </div>
+              <div class="faq-list">
+                <details class="faq-item">
+                  <summary class="faq-question">Bagaimana cara menggunakan API Key?</summary>
+                  <p class="faq-answer">Buat API Key di menu "API Keys", lalu sertakan sebagai header <code>X-API-Key: &lt;key&gt;</code> pada setiap request ke endpoint API.</p>
+                </details>
+                <details class="faq-item">
+                  <summary class="faq-question">Apakah API Key bisa diregenerasi?</summary>
+                  <p class="faq-answer">Tidak. API Key yang sudah dihapus tidak bisa dipulihkan. Anda perlu membuat key baru. Ini untuk alasan keamanan.</p>
+                </details>
+                <details class="faq-item">
+                  <summary class="faq-question">Mengapa download video gagal?</summary>
+                  <p class="faq-answer">Pastikan URL TikTok valid dan video tidak diatur ke privat. Coba gunakan API Playground untuk mendiagnosis masalah.</p>
+                </details>
+                <details class="faq-item">
+                  <summary class="faq-question">Token JWT saya expired, apa yang harus dilakukan?</summary>
+                  <p class="faq-answer">Token berlaku 24 jam. Klik tombol Logout lalu login kembali untuk mendapatkan token baru.</p>
+                </details>
+                <details class="faq-item">
+                  <summary class="faq-question">Bagaimana cara mengganti password?</summary>
+                  <p class="faq-answer">Masuk ke menu "Security" dan gunakan form "Ganti Password". Anda memerlukan password lama untuk konfirmasi.</p>
+                </details>
+              </div>
+            </article>
+
+            <article class="panel-card">
+              <div class="panel-card-header">
+                <div><h2 class="panel-card-title">Kirim Laporan Kendala</h2>
+                <p class="panel-card-meta">Formulir support ticket</p></div>
+              </div>
+              <div class="form-stack">
+                <div class="form-field">
+                  <label for="ticketSubject" class="form-label">Subjek</label>
+                  <input type="text" id="ticketSubject" class="form-input" placeholder="Deskripsi singkat masalah" maxlength="100">
+                </div>
+                <div class="form-field">
+                  <label for="ticketMessage" class="form-label">Pesan</label>
+                  <textarea id="ticketMessage" class="form-input form-textarea" rows="5" placeholder="Jelaskan masalah yang Anda alami secara detail..." maxlength="1000"></textarea>
+                </div>
+                <div id="ticketStatus" class="form-status" hidden></div>
+                <button type="button" id="submitTicketBtn" class="btn btn-primary">Kirim Laporan</button>
+                <p class="panel-card-meta" style="margin:0">Fitur pengiriman tiket akan segera aktif. Saat ini laporan disimpan sementara secara lokal.</p>
+              </div>
+            </article>
+          </div>
+        </section>
+
+      </div><!-- .content-wrap -->
+    </main>
+  </div><!-- .dash-shell -->
+
+  <!-- Confirm modal -->
+  <div id="confirmModal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="confirmModalTitle">
+    <div class="modal-box">
+      <h2 id="confirmModalTitle" class="modal-title">Konfirmasi</h2>
+      <p id="confirmModalBody" class="modal-body"></p>
+      <div class="modal-actions">
+        <button type="button" id="confirmModalCancel" class="btn btn-secondary">Batal</button>
+        <button type="button" id="confirmModalOk" class="btn btn-danger">Hapus</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/js/dashboard.js" defer></script>
+</body>
+</html>

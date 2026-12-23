@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Masuk - TikTok Downloader</title>
+    <link rel="stylesheet" href="/css/auth.css">
+</head>
+<body>
+    <a href="#main-content" class="skip-link">Lewati ke konten utama</a>
+
+    <header class="site-header">
+        <div class="header-inner">
+            <a href="/login.html" class="brand">
+                <span class="brand-mark" aria-hidden="true">TD</span>
+                <span>TikTok Downloader</span>
+            </a>
+            <nav class="auth-nav" aria-label="Navigasi autentikasi">
+                <a href="/login.html" class="nav-link" aria-current="page">Masuk</a>
+                <a href="/register.html" class="nav-link">Daftar</a>
+            </nav>
+        </div>
+    </header>
+
+    <main id="main-content" class="auth-main" tabindex="-1">
+        <div class="auth-shell">
+            <section class="auth-panel" aria-labelledby="page-title">
+                <div class="panel-header">
+                    <h1 id="page-title">Masuk</h1>
+                    <p class="panel-subtitle">Masukkan kredensial akun Anda untuk mengakses dashboard.</p>
+                </div>
+
+                <form id="loginForm" class="auth-form">
+                    <div class="field">
+                        <label for="email">Email</label>
+                        <input
+                            type="email"
+                            id="email"
+                            name="email"
+                            class="auth-input"
+                            autocomplete="email"
+                            placeholder="email@example.com"
+                            required
+                        >
+                    </div>
+
+                    <div class="field">
+                        <label for="password">Password</label>
+                        <div class="input-wrap">
+                            <input
+                                type="password"
+                                id="password"
+                                name="password"
+                                class="auth-input auth-input--with-action"
+                                autocomplete="current-password"
+                                placeholder="Masukkan password Anda"
+                                required
+                            >
+                            <button
+                                type="button"
+                                class="password-toggle"
+                                data-toggle-password="password"
+                                aria-label="Tampilkan password"
+                                aria-pressed="false"
+                            >
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                                    <circle cx="12" cy="12" r="3"></circle>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary" data-default-label="Masuk">Masuk</button>
+
+                    <p id="message" class="status-box" role="status" aria-live="polite"></p>
+
+                    <div id="unverifiedNotice" class="notice-card" style="display: none;" role="region" aria-label="Pemberitahuan verifikasi email">
+                        <p class="notice-title">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                <circle cx="12" cy="12" r="10"></circle>
+                                <line x1="12" y1="8" x2="12" y2="12"></line>
+                                <line x1="12" y1="16" x2="12.01" y2="16"></line>
+                            </svg>
+                            <span>Akun belum diverifikasi</span>
+                        </p>
+                        <p>Untuk masuk, verifikasi email Anda terlebih dahulu menggunakan kode OTP 6 digit atau kirim ulang OTP di halaman verifikasi.</p>
+                        <a href="/verify.html#verify=1" class="action-link-btn">Verifikasi Email / Kirim Ulang OTP</a>
+                    </div>
+                </form>
+
+                <div class="panel-footer">
+                    <p>Belum punya akun? <a href="/register.html" class="inline-link">Daftar akun</a></p>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <footer class="site-footer">
+        <p>TikTok Downloader</p>
+    </footer>
+
+    <script src="/js/auth.js" defer></script>
+</body>
+</html>

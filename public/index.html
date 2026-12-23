@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TikTok Downloader API - Dokumentasi &amp; Referensi Endpoint</title>
+    <meta name="description" content="API unduh video TikTok ke format MP4 yang dibangun dengan Rust dan Axum, lengkap dengan validasi URL, autentikasi akun OTP, dan manajemen API key.">
+    <link rel="stylesheet" href="/css/landing.css">
+</head>
+<body>
+    <a href="#main-content" class="skip-link">Lewati ke konten utama</a>
+
+    <header class="site-header">
+        <div class="container header-inner">
+            <a href="/" class="brand">
+                <span class="brand-mark" aria-hidden="true">TD</span>
+                <span class="brand-text">TikTok Downloader</span>
+            </a>
+
+            <button
+                type="button"
+                class="menu-toggle"
+                id="menuToggle"
+                aria-expanded="false"
+                aria-controls="primaryNav"
+            >
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                    <line x1="3" y1="6" x2="21" y2="6"></line>
+                    <line x1="3" y1="12" x2="21" y2="12"></line>
+                    <line x1="3" y1="18" x2="21" y2="18"></line>
+                </svg>
+                <span>Menu</span>
+            </button>
+
+            <nav id="primaryNav" class="primary-nav" aria-label="Navigasi utama">
+                <ul class="nav-links">
+                    <li><a href="#alur" class="nav-link">Alur Proses</a></li>
+                    <li><a href="#endpoints" class="nav-link">Endpoint</a></li>
+                    <li><a href="#integrasi" class="nav-link">Integrasi</a></li>
+                    <li><a href="#uji-url" class="nav-link">Uji URL</a></li>
+                </ul>
+                <div class="nav-actions">
+                    <a href="/login.html" class="nav-link nav-link--login">Masuk</a>
+                    <a href="/register.html" class="btn btn-primary btn--sm">Daftar Akun</a>
+                </div>
+            </nav>
+        </div>
+    </header>
+
+    <main id="main-content" tabindex="-1">
+        <!-- SECTION 1: Asymmetric Hero -->
+        <section class="hero-section" aria-labelledby="hero-title">
+            <div class="container hero-grid">
+                <div class="hero-copy">
+                    <h1 id="hero-title">API unduh video TikTok berbasis Rust dan Axum.</h1>
+                    <p class="hero-lead">
+                        Kirim tautan video TikTok ke <code>/api/download</code>. Server memvalidasi domain, mengekstrak URL video dari sumber, memeriksa respons CDN, lalu mengalirkan file MP4 langsung ke klien Anda.
+                    </p>
+                    <div class="hero-cta-row">
+                        <a href="/register.html" class="btn btn-primary">Buat Akun Dashboard</a>
+                        <a href="#endpoints" class="btn btn-secondary">Lihat Referensi Endpoint</a>
+                    </div>
+                    <p class="hero-meta">
+                        Paket <code>tiktok-rust-api</code> versi <code>0.1.0</code>. Autentikasi dashboard memakai JWT dan verifikasi email OTP 6 digit.
+                    </p>
+                </div>
+
+                <!-- Single elevated focal panel: real /api/health checker + base endpoint -->
+                <aside class="status-panel" aria-labelledby="status-panel-title">
+                    <div class="status-panel-head">
+                        <h2 id="status-panel-title" class="status-panel-title">Pemeriksa Status Langsung</h2>
+                        <span class="http-tag http-tag--accent">GET</span>
+                    </div>
+
+                    <div class="base-url-row">
+                        <label for="baseUrlDisplay" class="sr-only">Alamat endpoint status server</label>
+                        <input
+                            id="baseUrlDisplay"
+                            type="text"
+                            class="mono-readonly"
+                            value="/api/health"
+                            readonly
+                        >
+                        <button
+                            type="button"
+                            class="btn-copy"
+                            data-copy-target="baseUrlDisplay"
+                            aria-label="Salin alamat endpoint status"
+                        >
+                            Salin
+                        </button>
+                    </div>
+
+                    <div id="healthBox" class="health-box" data-state="idle" role="status" aria-live="polite">
+                        <p class="health-label">Belum dicek</p>
+                        <p class="health-detail">Tekan tombol di bawah untuk memanggil <code>GET /api/health</code> dari server ini.</p>
+                    </div>
+
+                    <div class="status-panel-actions">
+                        <button type="button" id="checkHealthBtn" class="btn btn-primary btn--full">
+                            Cek Status Server
+                        </button>
+                        <p class="status-panel-note">
+                            Endpoint utama unduhan: <code>GET /api/download?url=&lt;url_tiktok&gt;</code>
+                        </p>
+                    </div>
+                </aside>
+            </div>
+        </section>
+
+        <!-- SECTION 2: Request Pipeline (4 real steps from src/handlers/download.rs) -->
+        <section id="alur" class="pipeline-section" aria-labelledby="alur-title">
+            <div class="container">
+                <div class="section-head section-head--split">
+                    <h2 id="alur-title">Apa yang terjadi pada setiap permintaan unduhan</h2>
+                    <p class="section-note">
+                        Urutan pemrosesan ini mengikuti langsung implementasi di <code>src/handlers/download.rs</code> dan <code>src/utils/validator.rs</code>.
+                    </p>
+                </div>
+
+                <ol class="pipeline-list">
+                    <li class="pipeline-item">
+                        <span class="pipeline-index">01</span>
+                        <h3>Validasi URL</h3>
+                        <p>
+                            Menerima URL maksimal 2.048 karakter dengan skema <code>https</code> pada host <code>tiktok.com</code> atau subdomainnya. Host <code>www.tiktok.com</code> wajib memuat path <code>/video/</code>.
+                        </p>
+                        <span class="pipeline-code">HTTP 400 jika tidak valid</span>
+                    </li>
+                    <li class="pipeline-item">
+                        <span class="pipeline-index">02</span>
+                        <h3>Ekstraksi sumber video</h3>
+                        <p>
+                            Menjalankan library <code>rahad-all-downloader</code> versi <code>1.0.0</code> di dalam <code>tokio::task::spawn_blocking</code> agar thread async tetap bebas melayani request lain.
+                        </p>
+                        <span class="pipeline-code">HTTP 404 jika URL kosong</span>
+                    </li>
+                    <li class="pipeline-item">
+                        <span class="pipeline-index">03</span>
+                        <h3>Pemeriksaan CDN</h3>
+                        <p>
+                            Mengambil video memakai <code>reqwest</code> dengan batas waktu 60 detik, lalu menolak respons kosong maupun respons bertipe <code>text/html</code> atau <code>application/json</code>.
+                        </p>
+                        <span class="pipeline-code">HTTP 502 jika sumber gagal</span>
+                    </li>
+                    <li class="pipeline-item">
+                        <span class="pipeline-index">04</span>
+                        <h3>Kirim file MP4</h3>
+                        <p>
+                            Mengembalikan bytes video dengan header <code>Content-Type: video/mp4</code> dan <code>Content-Disposition: attachment; filename="tiktok-video.mp4"</code>.
+                        </p>
+                        <span class="pipeline-code">HTTP 200 video/mp4</span>
+                    </li>
+                </ol>
+            </div>
+        </section>
+
+        <!-- SECTION 3: Endpoint Reference (Tabs + Ruled Specification Rows) -->
+        <section id="endpoints" class="endpoints-section" aria-labelledby="endpoints-title">
+            <div class="container">
+                <div class="section-head">
+                    <h2 id="endpoints-title">Referensi Endpoint</h2>
+                    <p class="section-note">
+                        Seluruh rute aktif yang didaftarkan di <code>src/routes.rs</code>. Klik baris mana saja untuk melihat parameter dan kode status.
+                    </p>
+                </div>
+
+                <div class="tablist" role="tablist" aria-label="Kelompok endpoint API">
+                    <button
+                        type="button"
+                        role="tab"
+                        id="tab-core"
+                        class="tab-btn"
+                        aria-selected="true"
+                        aria-controls="panel-core"
+                    >
+                        Unduh &amp; Status
+                    </button>
+                    <button
+                        type="button"
+                        role="tab"
+                        id="tab-auth"
+                        class="tab-btn"
+                        aria-selected="false"
+                        aria-controls="panel-auth"
+                        tabindex="-1"
+                    >
+                        Autentikasi
+                    </button>
+                    <button
+                        type="button"
+                        role="tab"
+                        id="tab-dashboard"
+                        class="tab-btn"
+                        aria-selected="false"
+                        aria-controls="panel-dashboard"
+                        tabindex="-1"
+                    >
+                        Dashboard Akun
+                    </button>
+                </div>
+
+                <!-- Panel 1: Core -->
+                <div id="panel-core" class="tab-panel" role="tabpanel" aria-labelledby="tab-core">
+                    <div class="endpoint-ledger">
+                        <details class="endpoint-row" open>
+                            <summary class="endpoint-summary">
+                                <span class="http-tag http-tag--accent">GET</span>
+                                <code class="endpoint-path">/api/download</code>
+                                <span class="endpoint-desc">Unduh video TikTok sebagai file MP4</span>
+                                <span class="endpoint-auth">Publik</span>
+                            </summary>
+                            <div class="endpoint-body">
+                                <p>Query parameter wajib: <code>url</code> (URL video TikTok berawalan <code>https://</code>).</p>
+                                <pre class="code-block"><code>GET /api/download?url=https%3A%2F%2Fwww.tiktok.com%2F%40user%2Fvideo%2F1234567890</code></pre>
+                                <dl class="status-grid">
+                                    <div><dt><code>200</code></dt><dd>File <code>video/mp4</code> dengan nama lampiran <code>tiktok-video.mp4</code>.</dd></div>
+                                    <div><dt><code>400</code></dt><dd><code>URL TikTok tidak valid</code> (bukan HTTPS, bukan domain TikTok, atau tanpa <code>/video/</code>).</dd></div>
+                                    <div><dt><code>404</code></dt><dd><code>URL video tidak tersedia</code> dari hasil ekstraksi.</dd></div>
+                                    <div><dt><code>502</code></dt><dd>Downloader gagal, CDN menolak, file kosong, atau respons berupa HTML/JSON.</dd></div>
+                                    <div><dt><code>500</code></dt><dd>Kesalahan task internal atau pembuatan HTTP client.</dd></div>
+                                </dl>
+                            </div>
+                        </details>
+
+                        <details class="endpoint-row">
+                            <summary class="endpoint-summary">
+                                <span class="http-tag">GET</span>
+                                <code class="endpoint-path">/api/health</code>
+                                <span class="endpoint-desc">Periksa apakah layanan API sedang berjalan</span>
+                                <span class="endpoint-auth">Publik</span>
+                            </summary>
+                            <div class="endpoint-body">
+                                <p>Tidak membutuhkan parameter. Mengembalikan objek JSON status dan versi paket.</p>
+                                <pre class="code-block"><code>{
+  "success": true,
+  "message": "TikTok Downloader API is running",
+  "version": "0.1.0"
+}</code></pre>
+                            </div>
+                        </details>
+                    </div>
+                </div>
+
+                <!-- Panel 2: Auth -->
+                <div id="panel-auth" class="tab-panel" role="tabpanel" aria-labelledby="tab-auth" hidden>
+                    <div class="endpoint-ledger">
+                        <details class="endpoint-row" open>
+                            <summary class="endpoint-summary">
+                                <span class="http-tag http-tag--dark">POST</span>
+                                <code class="endpoint-path">/api/auth/register</code>
+                                <span class="endpoint-desc">Daftar akun baru dan kirim OTP 6 digit ke email</span>
+                                <span class="endpoint-auth">Publik</span>
+                            </summary>
+                            <div class="endpoint-body">
+                                <p>Body JSON: <code>username</code> (3 sampai 50 karakter), <code>email</code> (maks 100 karakter), <code>password</code> (min 8 karakter). Password di-hash dengan Argon2; OTP disimpan sebagai hash SHA-256 dan berlaku 5 menit.</p>
+                                <pre class="code-block"><code>{
+  "username": "nama_pengguna",
+  "email": "email@example.com",
+  "password": "password_minimal_8_karakter"
+}</code></pre>
+                                <dl class="status-grid">
+                                    <div><dt><code>201</code></dt><dd>Registrasi berhasil, kode OTP dikirim melalui SMTP.</dd></div>
+                                    <div><dt><code>400</code></dt><dd>Validasi panjang username, format email, atau password gagal.</dd></div>
+                                    <div><dt><code>409</code></dt><dd>Email terverifikasi atau username sudah digunakan.</dd></div>
+                                </dl>
+                            </div>
+                        </details>
+
+                        <details class="endpoint-row">
+                            <summary class="endpoint-summary">
+                                <span class="http-tag http-tag--dark">POST</span>
+                                <code class="endpoint-path">/api/auth/verify-email</code>
+                                <span class="endpoint-desc">Verifikasi akun dengan kode OTP 6 digit</span>
+                                <span class="endpoint-auth">Publik</span>
+                            </summary>
+                            <div class="endpoint-body">
+                                <p>Body JSON: <code>email</code> dan <code>otp</code> (6 digit angka). Maksimal 5 percobaan salah sebelum dibatasi HTTP 429.</p>
+                                <pre class="code-block"><code>{ "email": "email@example.com", "otp": "123456" }</code></pre>
+                            </div>
+                        </details>
+
+                        <details class="endpoint-row">
+                            <summary class="endpoint-summary">
+                                <span class="http-tag http-tag--dark">POST</span>
+                                <code class="endpoint-path">/api/auth/resend-otp</code>
+                                <span class="endpoint-desc">Kirim ulang kode OTP baru untuk email belum terverifikasi</span>
+                                <span class="endpoint-auth">Publik</span>
+                            </summary>
+                            <div class="endpoint-body">
+                                <p>Body JSON: <code>email</code>. Menghapus OTP lama yang belum diverifikasi lalu menerbitkan OTP baru selama 5 menit.</p>
+                                <pre class="code-block"><code>{ "email": "email@example.com" }</code></pre>
+                            </div>
+                        </details>
+
+                        <details class="endpoint-row">
+                            <summary class="endpoint-summary">
+                                <span class="http-tag http-tag--dark">POST</span>
+                                <code class="endpoint-path">/api/auth/login</code>
+                                <span class="endpoint-desc">Masuk dan dapatkan token JWT (masa berlaku 24 jam)</span>
+                                <span class="endpoint-auth">Publik</span>
+                            </summary>
+                            <div class="endpoint-body">
+                                <p>Hanya akun yang sudah memverifikasi email yang dapat masuk. Mengembalikan field <code>token</code> untuk header <code>Authorization: Bearer &lt;token&gt;</code>.</p>
+                                <pre class="code-block"><code>{
+  "success": true,
+  "message": "Login berhasil.",
+  "token": "&lt;jwt_token&gt;"
+}</code></pre>
+                            </div>
+                        </details>
+                    </div>
+                </div>
+
+                <!-- Panel 3: Dashboard -->
+                <div id="panel-dashboard" class="tab-panel" role="tabpanel" aria-labelledby="tab-dashboard" hidden>
+                    <div class="endpoint-ledger">
+                        <details class="endpoint-row" open>
+                            <summary class="endpoint-summary">
+                                <span class="http-tag">GET</span>
+                                <code class="endpoint-path">/api/user/overview</code>
+                                <span class="endpoint-desc">Data profil akun dan status ketersediaan metrik</span>
+                                <span class="endpoint-auth">Bearer JWT</span>
+                            </summary>
+                            <div class="endpoint-body">
+                                <p>Mengembalikan identitas pengguna (<code>id</code>, <code>username</code>, <code>email</code>, <code>role</code>) beserta objek <code>metrics</code>. Saat ini <code>metrics_ready</code> bernilai <code>false</code>.</p>
+                            </div>
+                        </details>
+
+                        <details class="endpoint-row">
+                            <summary class="endpoint-summary">
+                                <span class="http-tag">GET</span>
+                                <code class="endpoint-path">/api/user/api-keys</code>
+                                <span class="endpoint-desc">Daftar semua API key milik akun (prefix &amp; status)</span>
+                                <span class="endpoint-auth">Bearer JWT</span>
+                            </summary>
+                            <div class="endpoint-body">
+                                <p>Mengembalikan <code>id</code>, <code>label</code>, <code>key_prefix</code> (contoh <code>tdk_a1b2c3d4</code>), <code>is_active</code>, <code>created_at</code>, dan <code>last_used_at</code>. Key penuh tidak disimpan.</p>
+                            </div>
+                        </details>
+
+                        <details class="endpoint-row">
+                            <summary class="endpoint-summary">
+                                <span class="http-tag http-tag--dark">POST</span>
+                                <code class="endpoint-path">/api/user/api-keys</code>
+                                <span class="endpoint-desc">Buat API key baru berawalan tdk_ (maks 10 per akun)</span>
+                                <span class="endpoint-auth">Bearer JWT</span>
+                            </summary>
+                            <div class="endpoint-body">
+                                <p>Body JSON: <code>{ "label": "Nama proyek" }</code> (1 sampai 100 karakter). Key penuh hanya dikembalikan satu kali saat pembuatan; database menyimpan hash SHA-256.</p>
+                            </div>
+                        </details>
+
+                        <details class="endpoint-row">
+                            <summary class="endpoint-summary">
+                                <span class="http-tag">PATCH</span>
+                                <code class="endpoint-path">/api/user/api-keys/{id}</code>
+                                <span class="endpoint-desc">Aktifkan atau nonaktifkan API key</span>
+                                <span class="endpoint-auth">Bearer JWT</span>
+                            </summary>
+                            <div class="endpoint-body">
+                                <p>Body JSON: <code>{ "is_active": false }</code> untuk menonaktifkan, atau <code>true</code> untuk mengaktifkan kembali.</p>
+                            </div>
+                        </details>
+
+                        <details class="endpoint-row">
+                            <summary class="endpoint-summary">
+                                <span class="http-tag">DELETE</span>
+                                <code class="endpoint-path">/api/user/api-keys/{id}</code>
+                                <span class="endpoint-desc">Hapus API key secara permanen</span>
+                                <span class="endpoint-auth">Bearer JWT</span>
+                            </summary>
+                            <div class="endpoint-body">
+                                <p>Menghapus baris API key milik pengguna yang sedang login dari tabel <code>api_keys</code>.</p>
+                            </div>
+                        </details>
+
+                        <details class="endpoint-row">
+                            <summary class="endpoint-summary">
+                                <span class="http-tag">GET</span>
+                                <code class="endpoint-path">/api/user/request-history</code>
+                                <span class="endpoint-desc">Riwayat permintaan dengan pagination</span>
+                                <span class="endpoint-auth">Bearer JWT</span>
+                            </summary>
+                            <div class="endpoint-body">
+                                <p>Query opsional: <code>page</code> (default <code>1</code>) dan <code>per_page</code> (default <code>20</code>, maks <code>100</code>). Membaca dari tabel <code>request_logs</code>.</p>
+                            </div>
+                        </details>
+
+                        <details class="endpoint-row">
+                            <summary class="endpoint-summary">
+                                <span class="http-tag">PATCH</span>
+                                <code class="endpoint-path">/api/user/profile/username</code>
+                                <span class="endpoint-desc">Perbarui username akun (3 sampai 50 karakter)</span>
+                                <span class="endpoint-auth">Bearer JWT</span>
+                            </summary>
+                            <div class="endpoint-body">
+                                <p>Body JSON: <code>{ "username": "username_baru" }</code>. Mengembalikan HTTP 409 bila username sudah dipakai akun lain.</p>
+                            </div>
+                        </details>
+
+                        <details class="endpoint-row">
+                            <summary class="endpoint-summary">
+                                <span class="http-tag http-tag--dark">POST</span>
+                                <code class="endpoint-path">/api/user/security/change-password</code>
+                                <span class="endpoint-desc">Ganti password setelah memverifikasi password lama</span>
+                                <span class="endpoint-auth">Bearer JWT</span>
+                            </summary>
+                            <div class="endpoint-body">
+                                <p>Body JSON: <code>current_password</code> dan <code>new_password</code> (min 8 karakter, berbeda dari password lama). Hash ulang memakai Argon2.</p>
+                            </div>
+                        </details>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 4: Integration Code Examples (Tabs + Copy, no fake terminal chrome) -->
+        <section id="integrasi" class="code-section" aria-labelledby="integrasi-title">
+            <div class="container code-layout">
+                <div class="code-intro">
+                    <h2 id="integrasi-title">Contoh pemanggilan API</h2>
+                    <p>
+                        Ganti nilai <code>VIDEO_URL</code> dengan tautan video TikTok yang valid. Semua contoh memakai alamat origin halaman ini secara otomatis.
+                    </p>
+                    <p class="code-origin-line">
+                        Origin terdeteksi: <code id="originLabel">http://localhost:3000</code>
+                    </p>
+                </div>
+
+                <div class="code-viewer">
+                    <div class="code-toolbar">
+                        <div class="code-tabs" role="tablist" aria-label="Bahasa contoh kode">
+                            <button type="button" role="tab" id="code-tab-curl" class="code-tab" aria-selected="true" aria-controls="code-panel-curl">cURL</button>
+                            <button type="button" role="tab" id="code-tab-js" class="code-tab" aria-selected="false" aria-controls="code-panel-js" tabindex="-1">JavaScript</button>
+                            <button type="button" role="tab" id="code-tab-rust" class="code-tab" aria-selected="false" aria-controls="code-panel-rust" tabindex="-1">Rust</button>
+                        </div>
+                        <button type="button" id="copyCodeBtn" class="btn-copy btn-copy--dark">Salin Kode</button>
+                    </div>
+
+                    <div id="code-panel-curl" class="code-panel" role="tabpanel" aria-labelledby="code-tab-curl">
+                        <pre class="code-surface"><code id="snippetCurl"></code></pre>
+                    </div>
+                    <div id="code-panel-js" class="code-panel" role="tabpanel" aria-labelledby="code-tab-js" hidden>
+                        <pre class="code-surface"><code id="snippetJs"></code></pre>
+                    </div>
+                    <div id="code-panel-rust" class="code-panel" role="tabpanel" aria-labelledby="code-tab-rust" hidden>
+                        <pre class="code-surface"><code id="snippetRust"></code></pre>
+                    </div>
+                    <p id="copyFeedback" class="sr-only" aria-live="polite"></p>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 5: Interactive URL Validator & Download Link Builder -->
+        <section id="uji-url" class="tester-section" aria-labelledby="tester-title">
+            <div class="container tester-grid">
+                <div class="tester-copy">
+                    <h2 id="tester-title">Periksa URL &amp; susun tautan unduhan</h2>
+                    <p>
+                        Alat ini menerapkan aturan yang persis sama dengan fungsi <code>validate_tiktok_url</code> di backend sebelum Anda mengirim request ke server.
+                    </p>
+                    <ul class="rules-list">
+                        <li>Wajib menggunakan protokol <code>https://</code></li>
+                        <li>Domain harus <code>tiktok.com</code> atau subdomain <code>*.tiktok.com</code></li>
+                        <li>URL dengan host <code>www.tiktok.com</code> harus berisi <code>/video/</code></li>
+                        <li>Panjang maksimal 2.048 karakter</li>
+                    </ul>
+                </div>
+
+                <form id="urlTesterForm" class="tester-form" novalidate>
+                    <div class="field">
+                        <label for="tiktokUrlInput">URL Video TikTok</label>
+                        <input
+                            type="url"
+                            id="tiktokUrlInput"
+                            name="url"
+                            class="text-input"
+                            placeholder="https://www.tiktok.com/@nama_akun/video/7000000000000000000"
+                            autocomplete="off"
+                            spellcheck="false"
+                        >
+                    </div>
+
+                    <div class="tester-btn-row">
+                        <button type="submit" class="btn btn-primary">Validasi URL</button>
+                        <button type="button" id="resetTesterBtn" class="btn btn-secondary">Kosongkan</button>
+                    </div>
+
+                    <div id="testerResult" class="tester-result" data-state="empty" role="status" aria-live="polite">
+                        <p class="tester-result-title">Menunggu URL</p>
+                        <p class="tester-result-detail">Tempelkan satu tautan video TikTok lalu tekan Validasi URL untuk memeriksa format dan membuat endpoint siap panggil.</p>
+                    </div>
+
+                    <div id="testerReadyBox" class="tester-ready" hidden>
+                        <label for="builtEndpointInput" class="sr-only">Endpoint unduhan hasil validasi</label>
+                        <input id="builtEndpointInput" type="text" class="mono-readonly" readonly>
+                        <div class="tester-ready-actions">
+                            <button type="button" class="btn btn-secondary" data-copy-target="builtEndpointInput">Salin Tautan API</button>
+                            <a id="openDownloadLink" href="/api/download" class="btn btn-primary">Unduh MP4</a>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </section>
+
+        <!-- SECTION 6: Technical Stack & Honest Current Notes -->
+        <section class="notes-section" aria-labelledby="notes-title">
+            <div class="container notes-grid">
+                <div>
+                    <h2 id="notes-title">Komponen yang berjalan di backend</h2>
+                    <dl class="stack-list">
+                        <div><dt>Runtime &amp; HTTP</dt><dd>Rust (edition 2021), <code>axum 0.8</code>, <code>tokio</code>, <code>tower-http 0.6</code></dd></div>
+                        <div><dt>Ekstraksi &amp; CDN</dt><dd><code>rahad-all-downloader 1.0.0</code>, <code>reqwest 0.12</code> (rustls), <code>url 2</code></dd></div>
+                        <div><dt>Basis data</dt><dd>MySQL melalui <code>sqlx 0.8</code> (tabel <code>users</code>, <code>email_verifications</code>, <code>api_keys</code>, <code>request_logs</code>)</dd></div>
+                        <div><dt>Keamanan &amp; Email</dt><dd><code>argon2 0.5</code>, <code>jsonwebtoken 9</code>, <code>sha2 0.10</code>, <code>lettre 0.11</code> (SMTP OTP)</dd></div>
+                    </dl>
+                </div>
+
+                <div class="honest-box">
+                    <h3>Catatan status implementasi saat ini</h3>
+                    <ul class="honest-list">
+                        <li>
+                            Manajemen API key berawalan <code>tdk_</code> sudah tersedia di <a href="/user/" class="inline-link">dashboard pengguna</a>, namun endpoint <code>GET /api/download</code> saat ini belum mewajibkan header API key.
+                        </li>
+                        <li>
+                            Respons <code>GET /api/user/overview</code> saat ini masih mengembalikan <code>metrics_ready: false</code> sehingga angka analitik belum ditampilkan sebagai data aktif.
+                        </li>
+                        <li>
+                            Halaman ini tidak memasang statistik pengguna, testimoni, atau klaim SLA tanpa sumber data nyata.
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="site-footer">
+        <div class="container footer-inner">
+            <p class="footer-brand">
+                <strong>TikTok Downloader API</strong>
+                <span>Versi 0.1.0</span>
+            </p>
+            <nav aria-label="Tautan kaki halaman" class="footer-links">
+                <a href="/api/health">Status JSON</a>
+                <a href="/login.html">Masuk</a>
+                <a href="/register.html">Daftar</a>
+                <a href="/user/">Dashboard</a>
+            </nav>
+        </div>
+    </footer>
+
+    <script src="/js/landing.js" defer></script>
+</body>
+</html>
